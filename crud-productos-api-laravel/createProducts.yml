@@ -1,0 +1,24 @@
+info:
+  name: createProducts
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: http://localhost:8000/api/productos
+  body:
+    type: json
+    data: |-
+      {
+        "nombre": "Papas lay's",
+        "descripcion": "Papas fritas muy ricas",
+        "stock": 100,
+        "precio": 6.99
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
