@@ -3,25 +3,32 @@
 namespace App\Services;
 
 use App\Models\Producto;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class ProductoService
 {
-    public function getAll(): Collection
+    public function getAll(int $perPage = 15): LengthAwarePaginator
     {
-        return Producto::all();
+        return Producto::with('tipo')->paginate($perPage);
+    }
+
+    public function searchByName(string $nombre, int $perPage = 15): LengthAwarePaginator
+    {
+        return Producto::with('tipo')
+            ->where('nombre', 'like', "%{$nombre}%")
+            ->paginate($perPage);
     }
 
     public function create(array $data): Producto
     {
-        return Producto::create($data);
+        return Producto::create($data)->load('tipo');
     }
 
     public function update(Producto $producto, array $data): Producto
     {
         $producto->update($data);
 
-        return $producto->fresh();
+        return $producto->fresh('tipo');
     }
 
     public function delete(Producto $producto): void
@@ -39,6 +46,6 @@ class ProductoService
 
         $producto->restore();
 
-        return $producto->fresh();
+        return $producto->fresh('tipo');
     }
 }

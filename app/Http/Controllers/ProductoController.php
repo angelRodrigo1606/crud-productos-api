@@ -8,15 +8,32 @@ use App\Http\Resources\ProductoResource;
 use App\Models\Producto;
 use App\Services\ProductoService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\ResourceCollection;
 
 class ProductoController extends Controller
 {
     public function __construct(private readonly ProductoService $service) {}
 
-    public function index(): ResourceCollection
+    public function index(Request $request): ResourceCollection
     {
-        return ProductoResource::collection($this->service->getAll());
+        $validated = $request->validate(['per_page' => 'integer|min:1|max:100']);
+
+        return ProductoResource::collection(
+            $this->service->getAll($validated['per_page'] ?? 15)
+        );
+    }
+
+    public function search(Request $request): ResourceCollection
+    {
+        $validated = $request->validate([
+            'nombre'   => 'required|string|min:1',
+            'per_page' => 'integer|min:1|max:100',
+        ]);
+
+        return ProductoResource::collection(
+            $this->service->searchByName($validated['nombre'], $validated['per_page'] ?? 15)
+        );
     }
 
     public function store(StoreProductoRequest $request): JsonResponse

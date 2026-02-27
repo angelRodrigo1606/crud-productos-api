@@ -11,6 +11,7 @@ class ProductoResource extends JsonResource
     {
         return [
             'id'          => $this->id,
+            'tipo'        => new TipoResource($this->whenLoaded('tipo')),
             'nombre'      => $this->nombre,
             'descripcion' => $this->descripcion,
             'stock'       => $this->stock,
